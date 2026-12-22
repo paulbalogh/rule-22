@@ -1,93 +1,36 @@
 # rule-22
 
-An interactive **elementary cellular automaton (ECA)** visualizer (1D, binary states) built with React + TypeScript.
+Elementary cellular automata, rebuilt once a year to see how far the idea and the tools have moved.
 
-The simulator supports **all 256 elementary rules (0–255)** and renders a **space‑time diagram** (each row = one generation).
+| Edition | What it is | Built with |
+| --- | --- | --- |
+| [2026](editions/2026) | An interactive guide: how rules work, what their numbers mean, the four classes, all 256 rules, 3D scenes and a lab | HTML, TypeScript, Vite, Three.js |
+| [2025](editions/2025) | A simulator for all 256 rules | React, Tailwind CSS, Vite |
 
-Boundary behavior is **stitched/wrap-around** (the last cell neighbors the first).
+The newest edition is the front page. Every edition also keeps a permanent address, `/<year>/`.
 
-## Features
-
-- **All 256 ECA rules (0–255)**: pick a rule and see the corresponding (L,C,R) truth table.
-- **What are these rules?**: a short explainer panel with a link to further reading.
-- **Space‑time diagram**: tiny dots, one row per generation, auto-scrolls as the simulation runs.
-- **Run controls**: rule selector + start/stop + **Random rule**.
-- **Tunable parameters** (collapsed panel): total cells, number of seeds, generations, delay.
-- **Theme switcher**: light / dark / system (in the footer, persisted locally).
-- **Shareable URLs**: the rule + controls + exact seed positions are encoded in the URL.
-- **Share button**: one-click copy-to-clipboard with a small “copied” toast.
-- **Starred configurations**: star/unstar the current configuration and revisit your starred history (persisted locally).
-
-## Defaults
-
-- **Rule**: 22
-- **Cells**: 118
-- **Generations**: 100
-- **Delay**: 10ms
-- **Seeds**: half the cells (randomly placed)
-
-## Sharing (URL state)
-
-The current configuration is encoded in the query string, so you can copy/paste a link and get the same automaton.
-
-Parameters:
-
-- **`r`**: rule decimal (0–255)
-- **`w`**: cells per generation (1–300)
-- **`g`**: generations (1–500)
-- **`d`**: delay in ms (10–5000)
-- **`s`**: seed bitset (base64url). This encodes the exact seed cell positions.
-
-Behavior:
-
-- **On load**: if any of the share parameters are present, the simulation **auto-starts**.
-- **On changes**: updates to the controls/rule update the URL and reset the diagram generation.
-- **Start**: always available; clicking Start rebuilds/restarts the diagram with the current configuration.
-
-## Tech stack
-
-- **React + TypeScript** (Vite)
-- **Tailwind CSS**
-- **Vercel-friendly** SPA routing (see `vercel.json`)
-
-## Getting started
-
-Install dependencies (this repo uses `pnpm-lock.yaml`):
+## Running it
 
 ```bash
 pnpm install
+pnpm dev        # the newest edition
+pnpm dev:2025   # an older one
+pnpm test       # checks the automata engine
+pnpm build      # every edition, gathered into dist/
 ```
 
-Run the dev server:
+## Adding next year's edition
 
-```bash
-pnpm dev
-```
+1. Create `editions/<year>/` with its own `package.json` named `rule-22-<year>`. Any stack works if `build` writes a static site to `dist/`.
+2. Make its asset paths relative, because it is served from both `/` and `/<year>/`.
+3. Point `dev` and `test` in the root `package.json` at it.
 
-Build for production:
+`scripts/assemble.mjs` finds the editions by folder name and makes the latest one the front page. Leave older editions alone, apart from fixes that keep them running.
 
-```bash
-pnpm build
-```
+## 2026 edition
 
-Preview the production build locally:
-
-```bash
-pnpm preview
-```
-
-## Project structure (high-level)
-
-- `src/useElementaryAutomaton.ts`: simulation engine (rule application + stepping + history)
-- `src/Rule22.tsx`: UI (rule&run, controls, ones chart, space‑time diagram)
-- `src/useStarredConfigs.ts`, `src/starredConfigs.ts`: starred configuration persistence (localStorage)
-- `src/urlState.ts`: URL encode/decode helpers for shareable configuration
-- `src/theme.ts`, `src/useTheme.ts`, `src/ThemeSwitcher.tsx`: theme handling
-
-## Repository
-
-- `https://github.com/paulbalogh/rule-22`
-
-## Deployment
-
-Deploy as a static SPA. `vercel.json` includes a rewrite so deep links route back to `index.html`.
+- `src/eca.ts` is the whole subject without any UI: stepping, symmetries, classes and properties. `src/eca.test.ts` checks it against known results.
+- `src/models.ts` holds the real-world systems (DNA tiles, ribosomes, lizard skin, heart tissue), with tests in `src/models.test.ts`.
+- `src/field.ts` draws 2D histories, one canvas pixel per cell.
+- `src/solids.ts` holds the 3D scenes and loads only when one is near the screen.
+- `pnpm --filter rule-22-2026 share-image` redraws the social preview.

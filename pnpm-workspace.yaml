@@ -1,0 +1,4 @@
+packages:
+  - "editions/*"
+allowBuilds:
+  esbuild: true

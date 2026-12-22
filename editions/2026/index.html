@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rule 22 and its 255 siblings</title>
+<meta name="description" content="A hands-on guide to elementary cellular automata: how a rule works, what its number means, the four kinds of behaviour, and all 256 rules to play with in 2D and 3D." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Rule 22 and its 255 siblings" />
+<meta property="og:description" content="A hands-on guide to elementary cellular automata, in 2D and 3D." />
+<meta property="og:image" content="https://rule-22.vercel.app/2026/share.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+<link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png" />
+<link rel="manifest" href="./site.webmanifest" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<script>
+  // Links shared from the 2025 edition used ?r=…&w=…; send them to the page they were made for.
+  {
+    const q = new URLSearchParams(location.search);
+    if (q.has("r") && (q.has("w") || q.has("s"))) location.replace("/2025/" + location.search);
+    try {
+      const t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    } catch {}
+  }
+</script>
+<link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+<nav class="pink" id="menu" aria-label="Chapters">
+  <a href="#how">How it works</a><a href="#number">The number</a><a href="#kinds">Four kinds</a><a href="#why">Why care</a><a href="#wild">In the wild</a><a href="#atlas">All 256</a><a href="#solid">In 3D</a><a href="#lab">Lab</a>
+  <button type="button" id="invert">Invert colours</button>
+</nav>
+<header class="hero" id="top">
+  <div class="field" id="hero-field"></div>
+  <div class="hero-text">
+    <h1>Rule 22 and its 255 siblings</h1>
+    <p>Each row is made from the row above it, by one rule: <strong>a cell is on if exactly one of the three cells above it was on.</strong></p>
+    <p>Click the pattern to flip a cell and see what it changes.</p>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Starting row">
+        <button type="button" id="hero-single" aria-pressed="true">One cell</button><button type="button" id="hero-random" aria-pressed="false">Random row</button>
+      </div>
+      <button type="button" class="btn" id="hero-replay">Grow again</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="how" class="paper">
+  <div class="intro">
+    <h2>A row of cells and one small question</h2>
+    <div>
+      <p>An <strong>elementary cellular automaton</strong> is about the simplest machine that can still surprise you. It has a row of cells, each on or off. To make the next row, every cell looks at three cells: its left neighbour, itself and its right neighbour. A fixed table says what it becomes.</p>
+      <p>Every new row goes below the last, so the picture is a history. Across is space, down is time.</p>
+    </div>
+  </div>
+  <div class="machine">
+    <div>
+      <div id="tape" class="tape"></div>
+      <p class="note">Click cells in the top row to change the start. The row is a loop, so the first and last cells are neighbours.</p>
+    </div>
+    <div>
+      <p id="tape-say" class="say" aria-live="off"></p>
+      <div class="row">
+        <button type="button" class="btn solid" id="tape-step">Next cell</button>
+        <button type="button" class="btn" id="tape-play">Play</button>
+        <button type="button" class="btn" id="tape-clear">Start over</button>
+      </div>
+      <h3>The whole of rule 22</h3>
+      <div id="tape-table" class="table8"></div>
+    </div>
+  </div>
+</section>
+
+<section id="number" class="blue">
+  <div class="intro">
+    <h2>The number is the rule</h2>
+    <div>
+      <p>Three cells can be on or off in only eight ways. A rule has to answer each of them with on or off, so a rule is just <strong>eight switches</strong>.</p>
+      <p>Read those switches as a binary number and you have its name. Eight switches can be set in 2<sup>8</sup> = 256 ways, so there are exactly 256 rules, numbered 0 to 255. Flip some.</p>
+    </div>
+  </div>
+  <div id="switches" class="switches"></div>
+  <p class="sum"><span id="sum-terms"></span> <span class="total">Rule <b id="sum-total">22</b></span></p>
+  <div class="pair">
+    <figure><div class="field" id="number-single"></div><figcaption>From one cell</figcaption></figure>
+    <figure><div class="field" id="number-random"></div><figcaption>From a random row</figcaption></figure>
+  </div>
+
+  <div class="cube-row">
+    <div class="stage" id="cube" role="img" aria-label="A cube balanced on one corner. Its eight corners are the eight three-cell patterns, coloured by the current rule."></div>
+    <div>
+      <h2>A rule is also a cube</h2>
+      <p>Each pattern is three yes-or-no facts, so the eight patterns sit on the eight corners of a cube. Walk along any edge and exactly one of the three cells changes. A rule is a way of colouring the corners.</p>
+      <p>Balanced on its “all off” corner, the cube sorts the patterns by how many cells are on: none, one, two, three. <strong>Rule 22 is the lower ring of three corners.</strong></p>
+      <p>Drag to turn it. Click a corner to flip it.</p>
+      <div class="row">
+        <button type="button" class="btn" id="cube-22">Rule 22</button>
+        <button type="button" class="btn" id="cube-mirror">Mirror</button>
+        <button type="button" class="btn" id="cube-invert">Invert</button>
+      </div>
+      <p id="family" class="say"></p>
+      <p>Swapping left with right, or on with off, gives a rule that draws the same pictures reflected or in negative. Count such twins once and the 256 rules come down to <strong>88 different ones</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="kinds" class="paper">
+  <div class="intro">
+    <h2>Four kinds of behaviour</h2>
+    <div>
+      <p>In the 1980s Stephen Wolfram ran the rules from random starts and sorted what he saw into four classes. A good way to feel the difference is to change one cell and ask how far the news travels.</p>
+      <p>The coloured cells are the ones that differ because of a single flip. <strong>Click any picture to flip a different cell.</strong></p>
+    </div>
+  </div>
+  <div id="classes" class="classes"></div>
+  <p class="note">The classes were drawn by eye, not by a formula, and experts disagree about some borderline rules. The assignments here follow <a href="https://arxiv.org/abs/1306.5577" target="_blank" rel="noopener">Martínez’s 2013 survey</a>.</p>
+</section>
+
+<section id="why" class="pink">
+  <div class="intro">
+    <h2>Why people care</h2>
+    <p>Nobody designed what these rules do. We can write down everything about them in eight bits and still be unable to say what they will do next. Five of them show why that matters.</p>
+  </div>
+
+  <article class="story">
+    <div>
+      <h3><b>30</b> Randomness needs no dice</h3>
+      <p>Start from one cell and follow the middle column. It passes for a string of coin flips, though nothing here is left to chance. Mathematica has used rule 30 to generate random numbers.</p>
+      <p>Whether that column ever settles into repeating is an open problem, with prize money attached.</p>
+      <p class="bits" id="bits30"></p>
+    </div>
+    <div class="field" id="story-30"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <h3><b>90</b> Some futures have a shortcut</h3>
+      <p>Rule 90 turns a cell on when its two neighbours differ. That happens to be the same as Pascal’s triangle with the odd numbers coloured in, where each number is the sum of the two above it.</p>
+      <p>So you can work out any cell in row one million directly. For rule 30, nobody knows a way except running every row.</p>
+    </div>
+    <div id="story-90" class="pascal"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <h3><b>110</b> A row of cells can compute anything</h3>
+      <p>Out of noise, rule 110 makes a calm woven background with streaks that travel, collide and change each other. Matthew Cook proved, in work published in 2004, that such streaks can be arranged to carry out any computation a computer can.</p>
+      <p>Eight bits of rule is enough. The program goes in the starting row.</p>
+    </div>
+    <div class="field" id="story-110"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <h3><b>184</b> A traffic jam needs no bad driver</h3>
+      <p>Read each lit cell as a car on a circular road. A car moves right if the space ahead is free. No car is ever created or lost.</p>
+      <p>Below half full, everyone ends up moving. Above it, jams appear and drift backwards, even though every car drives forwards.</p>
+      <label class="slider" for="traffic">Road <output id="traffic-out" for="traffic"></output> full
+        <input type="range" id="traffic" min="10" max="90" step="5" value="55" /></label>
+      <p id="traffic-say" class="say"></p>
+    </div>
+    <div class="field" id="story-184"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <h3><b>22</b> The same rule, neat and wild</h3>
+      <p>From one cell, rule 22 draws a perfect fractal: double its height and it has three times the cells. Two cells are already enough to spoil it, and from a random row the order is gone.</p>
+      <p>It looks like ordinary chaos, but in 1986 the physicist Peter Grassberger found correlations in it that stretch over very long distances. It is still being studied.</p>
+      <div class="seg" role="group" aria-label="Starting row for rule 22">
+        <button type="button" id="s22-single" aria-pressed="false">One cell</button><button type="button" id="s22-two" aria-pressed="true">Two cells</button><button type="button" id="s22-random" aria-pressed="false">Random row</button>
+      </div>
+    </div>
+    <div class="field" id="story-22"></div>
+  </article>
+  <p class="aside">You can also stand in front of one. The metal cladding of Cambridge North station was presented as a tribute to Conway’s Game of Life, but <a href="https://writings.stephenwolfram.com/2017/06/oh-my-gosh-its-covered-in-rule-30s/" target="_blank" rel="noopener">the pattern is rule 30</a>.</p>
+</section>
+
+<section id="wild" class="mint">
+  <div class="intro">
+    <h2>Rules in the wild</h2>
+    <div>
+      <p>Cells that only listen to their neighbours turn up well beyond mathematics. Some real systems follow one of the 256 rules, give or take a few mistakes. Others add chance, a second dimension or a third state.</p>
+      <p>And some only look the part, so each example says how close it really is.</p>
+    </div>
+  </div>
+
+  <article class="story">
+    <div>
+      <p class="tag">Rule 90, with mistakes</p>
+      <h3>DNA that computes</h3>
+      <p>In 2004 a team at Caltech designed small tiles made of DNA. Each sticks only where it matches the two tiles before it, and the match works out rule 90. Mixed in a test tube, the tiles <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC534809/" target="_blank" rel="noopener">grew into Sierpinski triangles</a>.</p>
+      <p>Chemistry is sloppy: between 1% and 10% of tiles went in wrong. Move the slider to see what that does. Coloured tiles are the mistakes.</p>
+      <label class="slider" for="dna">Wrong tiles <output id="dna-out" for="dna"></output>
+        <input type="range" id="dna" min="0" max="10" step="0.5" value="1" /></label>
+      <button type="button" class="btn" id="dna-again">Grow another</button>
+    </div>
+    <div class="field" id="wild-dna"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <p class="tag">Rule 184, plus chance</p>
+      <h3>Traffic inside a cell</h3>
+      <p>Ribosomes build proteins by moving along a strand of messenger RNA, one behind another, never overtaking. That is rule 184’s circular road cut open, with each step left to chance. Biologists <a href="https://arxiv.org/abs/1108.3312" target="_blank" rel="noopener">have modelled it this way since 1968</a>.</p>
+      <p>Some stretches of RNA are slow to read. Slow down the marked spot and a queue forms behind it, which limits how fast the protein is made. Waiting ribosomes are coloured.</p>
+      <label class="slider" for="slow">Speed at the slow spot <output id="slow-out" for="slow"></output>
+        <input type="range" id="slow" min="10" max="100" step="5" value="25" /></label>
+      <p class="say" id="slow-say"></p>
+    </div>
+    <div><p class="mark" id="slow-mark" aria-hidden="true">slow spot ↓</p><div class="field" id="wild-rna"></div></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <p class="tag">A two-colour automaton on hexagons</p>
+      <h3>A lizard that computes its skin</h3>
+      <p>The ocellated lizard’s back is a mosaic of green and black scales. Over months, single scales flip from one colour to the other. Researchers followed three lizards for years and found that <a href="https://doi.org/10.1038/nature22031" target="_blank" rel="noopener">the chance of a flip depends on the colours of the neighbouring scales</a>: the skin really is a cellular automaton.</p>
+      <p>A green scale among green neighbours has about a 50% chance of flipping. With two or fewer green neighbours it almost never does, so the pattern gradually settles.</p>
+      <div class="row">
+        <button type="button" class="btn solid" id="skin-play">Pause</button>
+        <button type="button" class="btn" id="skin-green">All green</button>
+        <button type="button" class="btn" id="skin-mix">Random mix</button>
+      </div>
+      <p class="say" id="skin-say"></p>
+      <p class="note">Click a scale to flip it. Those two chances are <a href="https://physicstoday.aip.org/news/the-ocellated-lizard-is-a-computer-game-come-to-life" target="_blank" rel="noopener">published figures</a>. We chose the values in between, and gave black scales the same rule.</p>
+    </div>
+    <div id="wild-skin" class="sheet"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <p class="tag">Three states instead of two</p>
+      <h3>Why a heart can lose its rhythm</h3>
+      <p>A heart muscle cell rests until a neighbour fires, then fires itself, then needs time to recover. That three-step rule is enough for a beat to sweep across the tissue and vanish at the far side.</p>
+      <p>Now add an extra beat just behind a passing wave. The cells ahead are still recovering, so the new wave breaks, and its ends curl into spirals that keep going on their own. Such circling waves are <a href="https://en.wikipedia.org/wiki/Greenberg%E2%80%93Hastings_cellular_automaton" target="_blank" rel="noopener">a classic result of this model</a>, and one of the mechanisms behind fibrillation.</p>
+      <div class="row">
+        <button type="button" class="btn solid" id="heart-extra">Add a mistimed beat</button>
+        <button type="button" class="btn" id="heart-shock">Shock</button>
+        <button type="button" class="btn" id="heart-play">Pause</button>
+      </div>
+      <p class="say" id="heart-say" aria-live="polite"></p>
+      <p class="note">A shock makes every cell fire at once, so they all recover together. A simplified sheet, not a medical model.</p>
+    </div>
+    <div id="wild-heart" class="sheet"></div>
+  </article>
+
+  <article class="story">
+    <div>
+      <p class="tag">A lookalike</p>
+      <h3>The famous seashell</h3>
+      <p>The textile cone snail is the picture everyone shows next to rule 30, drawn here in the outline of a shell. The comparison has something to it: a shell grows at its edge, so its pattern is also a history laid down line by line.</p>
+      <p>But a likeness is not a mechanism, and we found no evidence that the snail follows rule 30. One well-supported model describes <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2672551/" target="_blank" rel="noopener">nerve cells in the animal’s mantle</a> that excite pigment nearby and suppress it further away.</p>
+    </div>
+    <div class="shell"><div class="field" id="wild-shell"></div></div>
+  </article>
+
+  <h3 class="more-title">And beyond biology</h3>
+  <div class="more">
+    <div><h4>Traffic</h4><p>Give rule 184’s cars several speeds and an occasional random tap on the brakes, and jams appear out of nowhere, as on real motorways. This is the Nagel–Schreckenberg model of 1992.</p></div>
+    <div><h4>Testing chips</h4><p>A row of cells mixing rules 90 and 150 makes <a href="https://arxiv.org/abs/2410.05947" target="_blank" rel="noopener">long random-looking sequences</a> from very little circuitry. Chips can use them to test themselves.</p></div>
+    <div><h4>Fire and disease</h4><p>A tree is unburnt, burning or burnt. A person is susceptible, infected or recovered. On a grid, both spread by the heart’s three-step rule, but without starting again.</p></div>
+  </div>
+</section>
+
+<section id="atlas" class="paper">
+  <div class="intro">
+    <h2>All 256 of them</h2>
+    <p>Pick a group to see who belongs. Pick a rule to use it everywhere on this page.</p>
+  </div>
+  <div id="filters" class="filters" role="group" aria-label="Filter rules"></div>
+  <div class="row spread">
+    <p id="filter-say" class="say" aria-live="polite"></p>
+    <div class="seg" role="group" aria-label="Starting row for the atlas">
+      <button type="button" id="atlas-random" aria-pressed="true">Random row</button><button type="button" id="atlas-single" aria-pressed="false">One cell</button>
+    </div>
+  </div>
+  <div class="atlas">
+    <div id="tiles" class="tiles"></div>
+    <aside id="card" class="card" aria-live="polite">
+      <h3 id="card-title"></h3>
+      <div class="field" id="card-field"></div>
+      <p id="card-say"></p>
+      <a class="btn solid" href="#lab">Open in the lab</a>
+    </aside>
+  </div>
+</section>
+
+<section id="solid" class="night">
+  <div class="intro">
+    <h2>Now give it a body</h2>
+    <p>The flat pictures hide something: the row is a loop. Join its ends and each generation becomes a ring, stacked under the last. Time runs down the tower.</p>
+  </div>
+  <div class="stage tall" id="tower" role="img" aria-label="The current rule drawn as a tower of rings, one ring per generation."></div>
+  <div class="row center">
+    <label class="num" for="tower-rule">Rule <input type="number" id="tower-rule" min="0" max="255" value="22" /></label>
+    <div class="seg" role="group" aria-label="Starting ring">
+      <button type="button" id="tower-single" aria-pressed="true">One cell</button><button type="button" id="tower-random" aria-pressed="false">Random ring</button>
+    </div>
+  </div>
+
+  <div class="cube-row flip">
+    <div>
+      <h2>One dimension up</h2>
+      <p>Replace the row with a sheet. Each cell now looks at five: itself and the four it touches. Stack the sheets through time and the history is a solid object.</p>
+      <p>Keep rule 22’s idea, “on if exactly one is on”, and its triangle becomes this pyramid. Double the triangle’s height and it has 3 times the cells. Double the pyramid’s and it has 5 times.</p>
+      <p class="label" id="count-label">A cell turns on when this many of the five are on:</p>
+      <div id="counts" class="seg" role="group" aria-labelledby="count-label"></div>
+      <label class="slider" for="layers">Generations <output id="layers-out" for="layers"></output>
+        <input type="range" id="layers" min="2" max="48" value="32" /></label>
+      <label class="check"><input type="checkbox" id="cut" /> Cut it in half</label>
+      <p id="pyramid-say" class="say"></p>
+    </div>
+    <div class="stage" id="pyramid" role="img" aria-label="A solid grown from one cell on a sheet, with later generations further down."></div>
+  </div>
+</section>
+
+<section id="lab" class="pink">
+  <div class="intro">
+    <h2>The lab</h2>
+    <p>Any rule, any start. Click the picture to flip a cell; everything that changes as a result is coloured.</p>
+  </div>
+  <div class="labbar">
+    <label class="num big" for="lab-rule">Rule <input type="number" id="lab-rule" min="0" max="255" value="22" /></label>
+    <button type="button" class="btn" id="lab-dice">Random rule</button>
+    <div class="seg" role="group" aria-label="Starting row for the lab">
+      <button type="button" id="lab-single" aria-pressed="false">One cell</button><button type="button" id="lab-random" aria-pressed="true">Random row</button>
+    </div>
+    <button type="button" class="btn" id="lab-shuffle">Reshuffle</button>
+    <label class="slider" for="lab-density">On at start <output id="lab-density-out" for="lab-density"></output>
+      <input type="range" id="lab-density" min="5" max="95" step="5" value="50" /></label>
+    <label class="num" for="lab-cols">Cells across
+      <select id="lab-cols"><option>60</option><option>120</option><option selected>240</option><option>480</option></select></label>
+  </div>
+  <div class="field" id="lab-field"></div>
+  <div class="row spread">
+    <p id="lab-say" class="say" aria-live="polite"></p>
+    <div class="row">
+      <button type="button" class="btn" id="lab-replay">Grow again</button>
+      <button type="button" class="btn" id="lab-clear">Undo flips</button>
+      <button type="button" class="btn" id="lab-save">Save image</button>
+      <button type="button" class="btn solid" id="lab-share">Copy link</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="night">
+  <p>Rule 22 is rebuilt every year, to see how far the idea and the tools have moved. This is the 2026 edition.</p>
+  <p><a href="/2025/">Visit the 2025 edition</a> <a href="https://github.com/paulbalogh/rule-22" target="_blank" rel="noopener">Source on GitHub</a></p>
+  <p>Created by Paul Balogh</p>
+</footer>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

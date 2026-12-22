@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "2026", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "rule-22-2026", "dev"], "port": 5173 },
+    { "name": "site", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4173", "-d", "dist"], "port": 4173 }
+  ]
+}
