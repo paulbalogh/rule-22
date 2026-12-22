@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "share-image": "node --experimental-strip-types --no-warnings scripts/share-image.ts",
+    "share-card": "node --experimental-strip-types --no-warnings scripts/share-card.ts",
     "test": "node --experimental-strip-types --no-warnings --test src/*.test.ts"
   },
   "dependencies": {

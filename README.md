@@ -33,4 +33,4 @@ pnpm build      # every edition, gathered into dist/
 - `src/models.ts` holds the real-world systems (DNA tiles, ribosomes, lizard skin, heart tissue), with tests in `src/models.test.ts`.
 - `src/field.ts` draws 2D histories, one canvas pixel per cell.
 - `src/solids.ts` holds the 3D scenes and loads only when one is near the screen.
-- `pnpm --filter rule-22-2026 share-image` redraws the social preview.
+- `pnpm --filter rule-22-2026 share-card` redraws the social preview (needs Google Chrome).
